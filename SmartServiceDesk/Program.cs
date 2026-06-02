@@ -48,6 +48,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+//Seeding Roles using Role Manager
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider

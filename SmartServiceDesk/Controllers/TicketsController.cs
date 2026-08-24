@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SmartServiceDesk.Models.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using SmartServiceDesk.Models.Domain;
-using System.Reflection.Metadata.Ecma335;
+using SmartServiceDesk.Services.Interfaces;
+using SmartServiceDesk.Constants;
+using System.Security.Claims;
 
 namespace SmartServiceDesk.Controllers
 {
@@ -13,9 +15,11 @@ namespace SmartServiceDesk.Controllers
     public class TicketsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        public TicketsController(ApplicationDbContext context)
+        private readonly ITicketService _ticketService;
+        public TicketsController(ApplicationDbContext context, ITicketService ticketService)
         {
             _context = context;
+            _ticketService = ticketService;
         }
         [HttpGet]
         public async Task<IActionResult> Create()
@@ -34,26 +38,48 @@ namespace SmartServiceDesk.Controllers
                 await LoadDropdownAsync(model);
                 return View(model);
             }
-            var ticket = new Ticket
+            var userId = User.FindFirst(
+                        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                Title = model.Title,
-                Description = model.Description,
-                Priority = model.Priority,
-                CategoryId = model.CategoryId,
-                DepartmentId = model.DepartmentId,
-                Status = TicketStatus.Open,
-                CreatedAt = DateTime.UtcNow
-            };
+                return Unauthorized();
+            }
 
-            _context.Tickets.Add(ticket);
+            var ticketId = await _ticketService.CreateTicketAsync(model,userId);
 
-            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Ticket created successfully.";
 
-            return RedirectToAction(nameof(Create));
+            return RedirectToAction(nameof(Index));
         }
-        public async Task LoadDropdownAsync(TicketCreateViewModel model)
+
+        [Authorize( Roles = $"{AppRoles.Admin},{AppRoles.Manager},{AppRoles.SupportAgent},{AppRoles.Employee}")]
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized();
+            }
+
+            var role = User.Claims
+                            .FirstOrDefault(c => c.Type == ClaimTypes.Role)
+                            ?.Value;
+            if(string.IsNullOrWhiteSpace(role))
+            {
+                return Forbid();
+            }
+
+            var tickets = await _ticketService.GetTicketsAsync(userId, role);
+            //var tickets = await _ticketService.GetTicketsAsync(); old one which gets tickets for all roles now we updated for role of user logged=in we get tickets based on roles
+            return View(tickets);
+        }
+
+        private async Task LoadDropdownAsync(TicketCreateViewModel model)
         {
             model.Categories = await _context.Categories
+                                    .AsNoTracking()
                                     .Where(c => c.IsActive)
                                     .OrderBy(c => c.Name)
                                     .Select(c => new SelectListItem()
@@ -63,6 +89,7 @@ namespace SmartServiceDesk.Controllers
                                     })
                                     .ToListAsync();
             model.Departments = await _context.Departments
+                                       .AsNoTracking() 
                                        .Where(d => d.IsActive)
                                        .OrderBy(d => d.Name)
                                        .Select(d => new SelectListItem()

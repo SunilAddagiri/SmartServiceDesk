@@ -1,0 +1,154 @@
+﻿@using System.Text.Json
+@model List<SmartServiceDesk.Models.ViewModels.UserManagementViewModel>
+@{
+	ViewData["Title"] = "User Management";
+
+	var userJson = JsonSerializer.Serialize(
+		Model.Select(u => new
+		{
+			userId = u.UserId,
+			fullName = u.FullName,
+			email = u.Email,
+			currentRole = u.CurrentRole
+		}));
+}
+
+<div class="container-fluid mt-4">
+	<h2>USER MANAGEMENT</h2>
+	@if(TempData["SuccessMessage"] !=null)
+	{
+		<div class="alert alert-success">@TempData["SuccessMessage"]</div>
+	}
+	@if(TempData["ErrorMessage"] !=null)
+	{
+		<div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+	}
+	<div id="userGrid"></div>
+
+	<hr />
+	<form asp-action="UpdateRole" method="post" id="roleForm">
+		@Html.AntiForgeryToken()
+
+		<input type="hidden" id="userId" name="userId"/>
+		<div class="row">
+			<div class="col-md-4">
+				<label class="form-label">
+					Selected User
+				</label>
+				<input id="selectedUser" class="form-control"/>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">
+					Role
+				</label>
+				<select id="roleName" name="roleName" class="form-select">
+					<option value="">
+						---Select Role ---
+					</option>
+
+					@foreach(var role in Model
+													.SelectMany(x => x.AvailableRoles)
+													.GroupBy(x =>x.Value)
+													.Select(g =>g.First()))
+					{
+						<option value="@role.Value">
+							@role.Text	
+						</option>
+					}
+				</select>
+			</div>
+
+			<div class="col-md-2 d-flex align-items-end">
+				<button type="submit" class="btn btn-primary">
+					Update Role
+				</button>
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Scripts
+{
+	<script>
+			$(document).ready(function(){
+			initializeUserGrid();
+			registerPageEvents();
+		});
+
+		function initializeUserGrid()
+		{
+			const users = @Html.Raw(userJson);
+			const source = {
+				datatype:"array",
+				localdata : users,
+				datafields:
+				[
+					{name:"userId",type:"string"},
+					{name:"fullName",type:"string"},
+					{name:"email", type:"string"},
+					{name:"currentRole", type:"string"}
+				]
+			};
+			const dataAdapter = new $.jqx.dataAdapter(source;
+
+			$("userGrid").jqxGrid(
+				{
+					width : "100%",
+					autoheight : true,
+					source : dataAdapter,
+					pageable:true,
+					sortable: true,
+					filterable : true,
+					selectionmode: "singlerow",
+					columns:
+					[
+						{
+							text : "Name",
+							datafield :"fullName",
+							width : "25%"
+						},
+						{
+							text: "Email",
+							datafield :"email",
+							width : "35%"
+						},
+						{
+							text:"Current Role",
+							datafield :"currentRole",
+							width:"20%"
+						}
+					]
+				});
+		}
+		function registerPageEvents()
+		{
+			$("userGrid").on("rowselect",function(event){
+				const rowIndex = event.args.rowIndex;
+				const row = $("userGrid").jqxGrid("getrowdata",rowIndex);
+
+				$("userId").val(row.userId);
+				$("selectedUser").val(row.email);
+				$("roleName").val(row.currentRole === "Not Assigned" ? "" : row.currentRole;
+			});
+
+			$("roleForm").on("submit",function(event){
+				const userId = $("userId").val();
+				const roleName = $("roleName").val();
+
+				if(!userId)
+				{
+					event.preventDefault();
+					alert("Select a user first.");
+					return;
+				}
+				if(roleName)
+				{
+					event.preventDefault();
+					alert("Select a Role.");
+				}
+			});
+		}
+;	</script>
+	
+}

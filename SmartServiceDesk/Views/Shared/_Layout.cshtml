@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SmartServiceDesk</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/jqwidgets/styles/jqx.base.css" />
+    <link rel="stylesheet" href="~/lib/jqwidgets/styles/jqx.energyblue.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SmartServiceDesk.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SmartServiceDesk.styles.css" asp-append-version="true" />
 </head>
@@ -21,6 +25,13 @@
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Tickets" asp-action="Index">Tickets</a>
+
+                        </li>
+                        <li class="nav-item"> 
+                            <a class="nav-link text-dark" asp-controller="Tickets" asp-action="Create">Create Ticket</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
@@ -42,9 +53,29 @@
             &copy; 2026 - SmartServiceDesk - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+    
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/lib/jqwidgets/jqxcore.js"></script>
+    <script src="~/lib/jqwidgets/jqxdata.js"></script>
+
+    <script src="~/lib/jqwidgets/jqxbuttons.js"></script>
+    <script src="~/lib/jqwidgets/jqxscrollbar.js"></script>
+
+    <script src="~/lib/jqwidgets/jqxlistbox.js"></script>
+    <script src="~/lib/jqwidgets/jqxdropdownlist.js"></script>
+
+    <script src="~/lib/jqwidgets/jqxmenu.js"></script>
+
+    <script src="~/lib/jqwidgets/jqxgrid.js"></script>
+    <script src="~/lib/jqwidgets/jqxgrid.selection.js"></script>
+    <script src="~/lib/jqwidgets/jqxgrid.sort.js"></script>
+    <script src="~/lib/jqwidgets/jqxgrid.filter.js"></script>
+    <script src="~/lib/jqwidgets/jqxgrid.pager.js"></script>
+    <script src="~/lib/jqwidgets/jqxgrid.columnsresize.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,178 @@
+﻿@using System.Text.Json;
+@model IReadOnlyList<SmartServiceDesk.Models.ViewModels.TicketListViewModel>
+@using SmartServiceDesk.Constants;
+@{
+    ViewData["Title"] = "Tickets";
+    var ticketJson = JsonSerializer.Serialize(
+                        Model,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                        });
+
+}
+@if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager))
+{
+    <button id="assignTicket"
+            class="btn btn-secondary">
+        Assign Ticket
+    </button>
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Tickets </h2>
+
+        <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">
+            Create Ticket
+        </a>
+    </div>
+    <div class="row mb-3"> 
+    </div> 
+
+
+    <div id="ticketGrid">
+
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+            initializeTicketPage();
+        });
+
+        function initializeTicketPage() {
+            initializeTicketGrid();
+        }
+
+        function initializeTicketGrid() {
+
+            const tickets = @Html.Raw(ticketJson);
+
+            const source = {
+                datatype: "array",
+                localdata: tickets,
+
+                datafields: [
+                    { name: "id", type: "number" },
+                    { name: "title", type: "string" },
+                    { name: "category", type: "string" },
+                    { name: "department", type: "string" },
+                    { name: "priority", type: "string" },
+                    { name: "status", type: "string" },
+                    { name: "createdBy", type: "string" },
+                    { name: "assignedTo", type: "string"},
+                    { name: "createdAt" , type: "date"}
+                ]
+            };
+
+            const dataAdapter = new $.jqx.dataAdapter(source);
+
+            $("#ticketGrid").jqxGrid({
+                theme :"energyblue",
+                width: "100%",
+                autoheight: true,
+                source: dataAdapter,
+                sortable: true,
+                filterable: true,
+                showfilterrow:true,
+                pageable: true,
+                theme: 'energyblue',
+                pagesize: 10,
+                pagesizeoptions: ["5", "10", "20", "50"],
+                selectionmode: "singlerow",
+                columnsresize: true,
+
+                columns: [
+                    {
+                        text: "ID",
+                        datafield: "id",
+                        width: 70
+                    },
+                    {
+                        text: "Title",
+                        datafield: "title",
+                        minwidth: 220
+                    },
+                    {
+                        text: "Category",
+                        datafield: "category",
+                        width: 140
+                    },
+                    {
+                        text: "Department",
+                        datafield: "department",
+                        width: 150
+                    },
+                    {
+                        text: "Priority",
+                        datafield: "priority",
+                        width: 110
+                    },
+                    {
+                        text: "Status",
+                        datafield: "status",
+                        width: 120
+                    },
+                    {
+                        text: "Created",
+                        datafield: "createdAt",
+                        width: 160,
+                        cellsformat: "yyyy-MM-dd HH:mm"
+                    },
+                    {
+                        text : "Created By",
+                        datafield: "createdBy",
+                        width: 160
+                    },
+                    {
+                        text : "Assigned To",
+                        datafield: "assignedTo",
+                        width: 160
+                    }
+
+                ]
+            });
+        }
+
+        // function registerPageEvents() {
+
+        //     $("#ticketSearch").on("keyup", function () {
+        //         applyGlobalSearch($(this).val());
+        //     });
+
+        //     $("#clearSearch").on("click", function () {
+        //         $("#ticketSearch").val("");
+        //         $("#ticketGrid").jqxGrid("clearfilters");
+        //     });
+        // }
+
+        // function applyGlobalSearch(searchText) {
+
+        //     $("#ticketGrid").jqxGrid("clearfilters");
+
+        //     if (!searchText || !searchText.trim()) {
+        //         return;
+        //     }
+
+        //     const filterGroup = new $.jqx.filter();
+
+        //     const filter = filterGroup.createfilter(
+        //         "stringfilter",
+        //         searchText.trim(),
+        //         "contains"
+        //     );
+
+        //     filterGroup.addfilter(1, filter);
+
+        //     $("#ticketGrid").jqxGrid(
+        //         "addfilter",
+        //         "title",
+        //         filterGroup
+        //     );
+
+        //     $("#ticketGrid").jqxGrid("applyfilters");
+        // }
+    </script>
+}

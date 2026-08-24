@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using SmartServiceDesk.Models.Identity;
 
 namespace SmartServiceDesk.Models.Domain
 {
@@ -23,6 +24,11 @@ namespace SmartServiceDesk.Models.Domain
         public string? AssignedToUserId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedByUserId { get; set; }
         public bool IsDeleted { get; set; } = false;
+
+        public ApplicationUser? CreatedByUser { get; set; }
+        public ApplicationUser? UpdatedByUser { get;set; }
+        public ApplicationUser? AssignedToUser { get; set; }
     }
 }

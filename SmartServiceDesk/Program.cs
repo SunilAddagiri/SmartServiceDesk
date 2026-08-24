@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using SmartServiceDesk.Data;
 using SmartServiceDesk.Data.Seed;
 using SmartServiceDesk.Models.Identity;
+using SmartServiceDesk.Services.Implementation;
+using SmartServiceDesk.Services.Implementations;
+using SmartServiceDesk.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+builder.Services.AddScoped<ITicketService, TicketService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -23,6 +29,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+
+
 
 var app = builder.Build();
 // Configure the HTTP request pipeline.
@@ -51,9 +59,13 @@ app.MapRazorPages();
 //Seeding Roles using Role Manager
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider
-                           .GetRequiredService<RoleManager<IdentityRole>>();
-    await RoleSeeder.SeedRolesAsync(roleManager);
-}
+    var services = scope.ServiceProvider;
 
+    var roleManager =
+        services.GetRequiredService<RoleManager<IdentityRole>>();
+
+    await RoleSeeder.SeedRolesAsync(roleManager);
+
+    await AdminSeeder.SeedAsync(services);
+}
 app.Run();
